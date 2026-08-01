@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>رهسپار | داشبورد عملکرد فروشنده</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#742A22">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="رهسپار">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #F5EEE0; --card: #FFFCF6; --ink: #2B2420; --ink-soft: #6B5F52;
+    --red: #97382E; --red-deep: #742A22; --indigo: #2C3550; --gold: #C08A32; --line: #E3D6BC;
+    --good: #2E5C40; --good-bg: #EAF3ED; --good-line: #B9D8C3;
+    --bad: #A5473C; --bad-bg: #FBEAE7; --bad-line: #EFC9C3;
+    --warn: #8A6A1E; --warn-bg: #FBF1DC; --warn-line: #E9CE93;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{ background: var(--bg); font-family: 'Vazirmatn', sans-serif; color: var(--ink); min-height: 100vh; padding: 20px; }
+  .mono{ font-family:'IBM Plex Mono', monospace; direction: ltr; unicode-bidi: bidi-override; }
+  .guard-stripe{ height: 7px; background: repeating-linear-gradient(135deg, var(--gold) 0 6px, var(--red) 6px 12px); border-radius: 3px; opacity:.9; }
+  .guard-stripe.thin{ height:4px; }
+
+  /* login */
+  .login-wrap{ min-height: 90vh; display:flex; align-items:center; justify-content:center; }
+  .login-card{ width:100%; max-width:380px; background:var(--card); border:1px solid var(--line); border-radius:14px; overflow:hidden; box-shadow:0 20px 50px rgba(43,36,32,.12); }
+  .login-card .body{ padding: 34px 30px 30px; }
+  .brand{ text-align:center; margin-bottom:6px; }
+  .brand .eyebrow{ font-size:12px; letter-spacing:.15em; color:var(--gold); font-weight:700; text-transform:uppercase; }
+  .brand h1{ font-size:24px; font-weight:800; color:var(--red-deep); margin-top:4px; }
+  .brand p{ font-size:13px; color:var(--ink-soft); margin-top:4px; }
+  .field{ margin-top:20px; }
+  .field label{ display:block; font-size:13px; color:var(--ink-soft); margin-bottom:6px; font-weight:500; }
+  .field input{ width:100%; padding:12px 14px; border-radius:9px; border:1.5px solid var(--line); background:#fff; font-family:inherit; font-size:15px; outline:none; }
+  .field input:focus{ border-color:var(--gold); }
+  .btn{ width:100%; margin-top:24px; padding:13px; border:none; border-radius:9px; background:var(--red); color:#fff; font-family:inherit; font-size:15px; font-weight:700; cursor:pointer; }
+  .btn:hover{ background:var(--red-deep); }
+  .error-msg{ margin-top:14px; font-size:13px; color:var(--bad); background:#FBEAE7; border:1px solid #EFC9C3; padding:8px 12px; border-radius:7px; display:none; }
+
+  /* app */
+  .app{ display:none; max-width: 760px; margin:0 auto; }
+  .topbar{ display:flex; align-items:center; justify-content:space-between; padding:16px 20px; background:var(--card); border:1px solid var(--line); border-radius:14px; margin-bottom:18px; }
+  .topbar .who b{ color:var(--red-deep); }
+  .topbar .who span{ color:var(--ink-soft); display:block; font-size:12px; margin-top:2px; }
+  .logout{ background:none; border:none; color:var(--ink-soft); font-family:inherit; font-size:13px; cursor:pointer; text-decoration:underline; }
+
+  .overall-block{ display:flex; align-items:flex-start; gap:10px; padding:16px 18px; border-radius:14px; margin-bottom:18px; border:1.5px solid var(--line); }
+  .overall-block .icon{ font-size:22px; }
+  .overall-block .title{ font-weight:800; font-size:15.5px; }
+  .overall-block .msg{ font-size:13px; margin-top:3px; opacity:.9; }
+  .overall-block.good{ background:var(--good-bg); border-color:var(--good-line); color:var(--good); }
+  .overall-block.neutral{ background:var(--warn-bg); border-color:var(--warn-line); color:var(--warn); }
+  .overall-block.warning{ background:var(--bad-bg); border-color:var(--bad-line); color:var(--bad); }
+
+  .card{ background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px 20px; margin-bottom:16px; }
+  .card h3{ font-size:14px; font-weight:700; color:var(--indigo); margin-bottom:12px; }
+
+  .progress-row{ margin-bottom: 14px; }
+  .progress-row:last-child{ margin-bottom:0; }
+  .progress-top{ display:flex; justify-content:space-between; font-size:12.5px; margin-bottom:6px; }
+  .progress-top .lbl{ font-weight:600; }
+  .progress-top .val{ color:var(--ink-soft); }
+  .progress-bar{ height:10px; background:#EEE5D2; border-radius:6px; overflow:hidden; position:relative; }
+  .progress-bar .fill{ height:100%; border-radius:6px; background:linear-gradient(90deg, var(--gold), var(--red)); }
+  .progress-bar .fill.good{ background: linear-gradient(90deg, #6FA37F, var(--good)); }
+  .progress-bar .fill.warning{ background: linear-gradient(90deg, #D98B7F, var(--bad)); }
+
+  .comp-row{ margin-bottom:16px; }
+  .comp-row:last-child{ margin-bottom:0; }
+  .comp-top{ display:flex; justify-content:space-between; align-items:center; font-size:12.5px; margin-bottom:6px; }
+  .comp-top .lbl{ font-weight:600; }
+  .comp-status{ font-size:11px; font-weight:700; padding:3px 9px; border-radius:999px; }
+  .comp-status.good{ background:var(--good-bg); color:var(--good); border:1px solid var(--good-line); }
+  .comp-status.neutral{ background:var(--warn-bg); color:var(--warn); border:1px solid var(--warn-line); }
+  .comp-status.warning{ background:var(--bad-bg); color:var(--bad); border:1px solid var(--bad-line); }
+  .comp-bar{ height:10px; background:#EEE5D2; border-radius:6px; position:relative; overflow:visible; }
+  .comp-bar .fill{ height:100%; border-radius:6px; background: var(--indigo); }
+  .comp-bar .target-mark{ position:absolute; top:-4px; width:2px; height:18px; background:var(--red); }
+  .comp-note{ font-size:11.5px; color:var(--ink-soft); margin-top:6px; }
+
+  .stat-grid{ display:grid; grid-template-columns: repeat(2, 1fr); gap:12px; }
+  @media(min-width:520px){ .stat-grid{ grid-template-columns: repeat(3, 1fr); } }
+  .stat-tile{ background:#FBF6EA; border:1px solid var(--line); border-radius:11px; padding:14px 12px; text-align:center; }
+  .stat-tile .val{ font-size:19px; font-weight:700; color:var(--indigo); }
+  .stat-tile .lbl{ font-size:11.5px; color:var(--ink-soft); margin-top:5px; }
+
+  .loading{ text-align:center; padding:40px 0; color:var(--ink-soft); font-size:13px; }
+  .footer-note{ text-align:center; font-size:11.5px; color:var(--ink-soft); margin-top:18px; opacity:.7; }
+</style>
+</head>
+<body>
+
+<div class="login-wrap" id="loginWrap">
+  <div class="login-card">
+    <div class="guard-stripe"></div>
+    <div class="body">
+      <div class="brand">
+        <div class="eyebrow">فرش رهسپار</div>
+        <h1>داشبورد عملکرد فروشنده</h1>
+        <p>فاصله‌ت تا هدف و انحرافت از معیارهای فروش رو ببین</p>
+      </div>
+      <div class="field"><label>نام کاربری</label><input type="text" id="username" placeholder="مثلاً taheri"></div>
+      <div class="field"><label>رمز عبور</label><input type="password" id="password" placeholder="••••••••"></div>
+      <button class="btn" id="loginBtn">ورود</button>
+      <div class="error-msg" id="loginError"></div>
+    </div>
+    <div class="guard-stripe thin"></div>
+  </div>
+</div>
+
+<div class="app" id="app">
+  <div class="topbar">
+    <div class="who">سلام، <b id="sellerName"></b><span id="monthLabel"></span></div>
+    <button class="logout" id="logoutBtn">خروج</button>
+  </div>
+
+  <div id="loadingBlock" class="loading">در حال دریافت اطلاعات...</div>
+
+  <div id="dashboardBody" style="display:none;">
+    <div class="overall-block" id="overallBlock">
+      <div class="icon" id="overallIcon">•</div>
+      <div>
+        <div class="title" id="overallTitle"></div>
+        <div class="msg" id="overallMsg"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>پیشرفت نسبت به هدف ماهانه</h3>
+      <div class="progress-row">
+        <div class="progress-top"><span class="lbl">متر فروش</span><span class="val" id="metersLabel">-</span></div>
+        <div class="progress-bar"><div class="fill" id="metersFill"></div></div>
+      </div>
+      <div class="progress-row">
+        <div class="progress-top"><span class="lbl">تعداد فاکتور</span><span class="val" id="invoiceLabel">-</span></div>
+        <div class="progress-bar"><div class="fill" id="invoiceFill"></div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>ترکیب فروش نسبت به معیارها (بر حسب متر)</h3>
+      <div class="comp-row">
+        <div class="comp-top">
+          <span class="lbl">سهم کالای اولویت‌دار</span>
+          <span class="comp-status" id="priorityStatus"></span>
+        </div>
+        <div class="progress-bar"><div class="fill" id="priorityFill"></div></div>
+        <div class="comp-note" id="priorityNote"></div>
+      </div>
+      <div class="comp-row">
+        <div class="comp-top">
+          <span class="lbl">سهم فروش تخفیفی</span>
+          <span class="comp-status" id="discountStatus"></span>
+        </div>
+        <div class="progress-bar"><div class="fill" id="discountFill"></div></div>
+        <div class="comp-note" id="discountNote"></div>
+      </div>
+      <div class="comp-row">
+        <div class="comp-top"><span class="lbl">سایر کلکسیون‌ها (بدون سقف مشخص)</span><span class="val" id="otherMetersVal">-</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>نرخ تبدیل</h3>
+      <div class="comp-row">
+        <div class="comp-top">
+          <span class="lbl">تبدیل پیش‌فاکتور به فاکتور</span>
+          <span class="comp-status" id="conversionStatusBadge"></span>
+        </div>
+        <div class="comp-bar"><div class="fill" id="conversionFill"></div><div class="target-mark" id="conversionMark"></div></div>
+        <div class="comp-note" id="conversionNote"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>سایر شاخص‌ها</h3>
+      <div class="stat-grid">
+        <div class="stat-tile"><div class="val mono" id="statVisitors">-</div><div class="lbl">تعداد کل مراجعه‌کننده</div></div>
+        <div class="stat-tile"><div class="val mono" id="statPreInvoice">-</div><div class="lbl">تعداد پیش‌فاکتور</div></div>
+        <div class="stat-tile"><div class="val mono" id="statReturned">-</div><div class="lbl">متر مرجوعی</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-note">داده‌ها هر روز به‌صورت دستی توسط تیم به‌روزرسانی می‌شن</div>
+</div>
+
+<script>
+const CONFIG = { API_URL: "https://script.google.com/macros/s/AKfycbwRI58ZncEHP6tJZkgFVUvTp2G5alNHng2JW400y2wpiPE4TYnJDi2vnx2-Fnprmk7X/exec", DEMO_MODE: false };
+let currentUser = null;
+
+const DEMO_USER = { username: "taheri", password: "1234", fullName: "مهدی طاهری" };
+const DEMO_DASHBOARD = {
+  success: true, periodId: "1405-05", periodLabel: "مرداد ۱۴۰۵", fullName: "مهدی طاهری",
+  targetMeters: 500, metersTotal: 340, metersAchievedPercent: 68, metersRemaining: 160,
+  targetInvoices: 47, invoiceCount: 29, invoiceAchievedPercent: 61.7, invoiceRemaining: 18,
+  targetPriorityMeters: 510, metersPriority: 190, priorityAchievedPercent: 37.3, priorityRemaining: 320, priorityStatus: "warning",
+  targetDiscountMeters: 100, metersDiscount: 75, discountAchievedPercent: 75, discountRemaining: 25, discountOverMeters: 0, discountStatus: "good",
+  metersOther: 75,
+  conversionRate: 38.5, targetConversionPercent: 45, conversionDeviation: -6.5, conversionStatus: "neutral",
+  preInvoiceCount: 62, totalVisitors: 236, returnedMeters: 14,
+  overall: { level: "warning", message: "فاصله یا انحراف قابل‌توجهی از هدف/استانداردها داری" }
+};
+
+async function api(action, payload) {
+  if (CONFIG.DEMO_MODE) return demoApi(action, payload);
+  try {
+    const res = await fetch(CONFIG.API_URL, { method: "POST", body: JSON.stringify({ action, ...payload }) });
+    if (!res.ok) {
+      return { success: false, message: `خطای سرور (کد ${res.status}). دوباره تلاش کن.` };
+    }
+    return await res.json();
+  } catch (err) {
+    return { success: false, message: "اتصال به سرور برقرار نشد: " + (err && err.message ? err.message : "خطای ناشناخته") };
+  }
+}
+function demoApi(action, payload) {
+  return new Promise(resolve => {
+    setTimeout(() => {
+      if (action === "login") {
+        if (payload.username === DEMO_USER.username && payload.password === DEMO_USER.password) {
+          resolve({ success: true, fullName: DEMO_USER.fullName, username: DEMO_USER.username });
+        } else {
+          resolve({ success: false, message: "نام کاربری یا رمز عبور اشتباه است (نمونه: taheri / 1234)" });
+        }
+      } else if (action === "dashboard") {
+        resolve(DEMO_DASHBOARD);
+      }
+    }, 300);
+  });
+}
+
+document.getElementById("loginBtn").addEventListener("click", doLogin);
+document.getElementById("password").addEventListener("keydown", e => { if (e.key === "Enter") doLogin(); });
+
+async function doLogin() {
+  const username = document.getElementById("username").value.trim();
+  const password = document.getElementById("password").value.trim();
+  const errEl = document.getElementById("loginError");
+  errEl.style.display = "none";
+  if (!username || !password) { errEl.textContent = "نام کاربری و رمز عبور رو وارد کن"; errEl.style.display = "block"; return; }
+
+  const btn = document.getElementById("loginBtn");
+  btn.textContent = "در حال ورود..."; btn.disabled = true;
+  let res;
+  try {
+    res = await api("login", { username, password });
+  } catch (err) {
+    res = { success: false, message: "خطای غیرمنتظره: " + (err && err.message ? err.message : "نامشخص") };
+  }
+  btn.textContent = "ورود"; btn.disabled = false;
+
+  if (res.success) {
+    currentUser = res;
+    document.getElementById("loginWrap").style.display = "none";
+    document.getElementById("app").style.display = "block";
+    document.getElementById("sellerName").textContent = res.fullName;
+    loadDashboard();
+  } else {
+    errEl.textContent = res.message || "خطا در ورود";
+    errEl.style.display = "block";
+  }
+}
+
+document.getElementById("logoutBtn").addEventListener("click", () => {
+  currentUser = null;
+  document.getElementById("app").style.display = "none";
+  document.getElementById("loginWrap").style.display = "flex";
+  document.getElementById("username").value = "";
+  document.getElementById("password").value = "";
+});
+
+function statusLabel(s){ if(s==="good") return "مطابق استاندارد"; if(s==="neutral") return "نیاز به توجه"; return "انحراف جدی"; }
+function overallIconFor(level){ if(level==="good") return "✓"; if(level==="neutral") return "~"; return "!"; }
+function fillClassFor(pct){ if(pct>=90) return "good"; if(pct>=70) return ""; return "warning"; }
+
+async function loadDashboard() {
+  document.getElementById("loadingBlock").style.display = "block";
+  document.getElementById("dashboardBody").style.display = "none";
+
+  const res = await api("dashboard", { username: currentUser.username });
+
+  document.getElementById("loadingBlock").style.display = "none";
+
+  if (!res.success) {
+    document.getElementById("loadingBlock").style.display = "block";
+    document.getElementById("loadingBlock").textContent = res.message || "خطا در دریافت اطلاعات";
+    return;
+  }
+
+  document.getElementById("dashboardBody").style.display = "block";
+  document.getElementById("monthLabel").textContent = "بازه: " + res.periodLabel;
+
+  const ob = document.getElementById("overallBlock");
+  ob.className = "overall-block " + res.overall.level;
+  document.getElementById("overallIcon").textContent = overallIconFor(res.overall.level);
+  document.getElementById("overallTitle").textContent =
+    res.overall.level === "good" ? "عملکرد عالی" : res.overall.level === "neutral" ? "نیاز به بهبود" : "نیاز به اصلاح فوری";
+  document.getElementById("overallMsg").textContent = res.overall.message;
+
+  // meters progress
+  document.getElementById("metersLabel").textContent =
+    `${fmt(res.metersTotal)} از ${fmt(res.targetMeters)} متر (${res.metersAchievedPercent}%) — ${fmt(res.metersRemaining)} متر باقی‌مانده`;
+  const mFill = document.getElementById("metersFill");
+  mFill.style.width = Math.min(res.metersAchievedPercent, 100) + "%";
+  mFill.className = "fill " + fillClassFor(res.metersAchievedPercent);
+
+  // invoice progress
+  document.getElementById("invoiceLabel").textContent =
+    `${res.invoiceCount} از ${res.targetInvoices} فاکتور (${res.invoiceAchievedPercent}%) — ${res.invoiceRemaining} فاکتور باقی‌مانده`;
+  const iFill = document.getElementById("invoiceFill");
+  iFill.style.width = Math.min(res.invoiceAchievedPercent, 100) + "%";
+  iFill.className = "fill " + fillClassFor(res.invoiceAchievedPercent);
+
+  // priority composition (بر حسب متر - کف، رسیدن یا رد شدن خوبه)
+  document.getElementById("priorityStatus").textContent = statusLabel(res.priorityStatus);
+  document.getElementById("priorityStatus").className = "comp-status " + res.priorityStatus;
+  document.getElementById("priorityFill").style.width = Math.min(res.priorityAchievedPercent, 100) + "%";
+  document.getElementById("priorityFill").className = "fill " + fillClassFor(res.priorityAchievedPercent);
+  document.getElementById("priorityNote").textContent =
+    `${fmt(res.metersPriority)} از ${fmt(res.targetPriorityMeters)} متر (${res.priorityAchievedPercent}%) — ${fmt(res.priorityRemaining)} متر باقی‌مانده`;
+
+  // discount composition (بر حسب متر - سقف، رد شدن ازش بده)
+  document.getElementById("discountStatus").textContent = statusLabel(res.discountStatus);
+  document.getElementById("discountStatus").className = "comp-status " + res.discountStatus;
+  document.getElementById("discountFill").style.width = Math.min(res.discountAchievedPercent, 100) + "%";
+  document.getElementById("discountFill").className = "fill " + (res.discountStatus === "warning" ? "warning" : res.discountStatus === "good" ? "good" : "");
+  document.getElementById("discountNote").textContent = res.discountOverMeters > 0
+    ? `${fmt(res.metersDiscount)} از ${fmt(res.targetDiscountMeters)} متر — ${fmt(res.discountOverMeters)} متر بیشتر از سقف مجاز`
+    : `${fmt(res.metersDiscount)} از ${fmt(res.targetDiscountMeters)} متر (${res.discountAchievedPercent}%) — ${fmt(res.discountRemaining)} متر تا سقف باقی‌مانده`;
+
+  document.getElementById("otherMetersVal").textContent = fmt(res.metersOther) + " متر";
+
+  // conversion rate
+  document.getElementById("conversionStatusBadge").textContent = statusLabel(res.conversionStatus);
+  document.getElementById("conversionStatusBadge").className = "comp-status " + res.conversionStatus;
+  document.getElementById("conversionFill").style.width = Math.min(res.conversionRate, 100) + "%";
+  document.getElementById("conversionMark").style.right = res.targetConversionPercent + "%";
+  document.getElementById("conversionNote").textContent =
+    `واقعی: ${res.conversionRate}% — هدف: ${res.targetConversionPercent}% — انحراف: ${res.conversionDeviation > 0 ? "+" : ""}${res.conversionDeviation} واحد درصد`;
+
+  document.getElementById("statVisitors").textContent = res.totalVisitors;
+  document.getElementById("statPreInvoice").textContent = res.preInvoiceCount;
+  document.getElementById("statReturned").textContent = fmt(res.returnedMeters) + " متر";
+}
+
+function fmt(n){ if(n===undefined||n===null||isNaN(n)) return "0"; return Number(n).toLocaleString("en-US"); }
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
